@@ -12,7 +12,7 @@ function tangent(a, b, ra, rb) {
 export function pageThread({ svg, needle, main, still }) {
   let groups = [], angle = 0, vis = null, active = null, tail = true
   const dim = () => { const g = groups[1], s = g?.segs.at(-1); if (s) for (const p of s.paths) gsap.to(p, { opacity: tail ? 1 : 0, duration: .5, overwrite: true }) }
-  const api = { build, frame, snap, held: false, angle: () => angle, tail(v) { tail = v; dim() }, release() { api.held = false; vis = null; active = null; gsap.set(needle, { scale: 1 }) } }
+  const api = { build, frame, snap, held: false, angle: () => angle, tail(v) { tail = v; dim() }, end: () => groups[0]?.pegs.at(-1).x ?? innerWidth / 2, heading: () => { const t = groups[0]?.segs.at(-1).t; return t ? [t.ex - t.sx, t.ey - t.sy].map(v => v / Math.hypot(t.ex - t.sx, t.ey - t.sy)) : [0, 1] }, release() { api.held = false; vis = null; active = null; gsap.set(needle, { scale: 1 }) } }
   const setN = v => { if (v === vis) return; vis = v; gsap.to(needle, { autoAlpha: v ? 1 : 0, scale: v ? 1 : .3, duration: .3, overwrite: 'auto' }) }
   function build() {
     const old = Object.fromEntries(groups.map(g => [g.id, g.cur / g.total])), mr = main.getBoundingClientRect(), H = main.offsetHeight, W = main.clientWidth, small = W < 760
@@ -31,7 +31,7 @@ export function pageThread({ svg, needle, main, still }) {
         const s = { t, T: tight[i], from: C[i], to: end, len, arc, arcs, start: L, total: len + arc, bow: Math.min(small ? 26 : 64, len * .1) * (i % 2 ? -1 : 1), slack: Math.min(small ? 14 : 30, len * .05), m: 0, v: 0, g: 0, gv: 0, paths: [body, shade, twist], peg: end.el, d: null, done: false, hit: end.el.classList.contains('in') }
         L += s.total; return s
       })
-      const vh = innerHeight, max = document.documentElement.scrollHeight - vh - 4, map = [[C[0].y - vh * (id === 'a' ? 1.5 : .7), 0]]
+      const vh = innerHeight, max = document.documentElement.scrollHeight - vh - 4, map = [[C[0].y - vh * (id === 'a' ? 1.5 : 1), 0]]
       segs.forEach((s, i) => { const prev = map[map.length - 1]; map.push([Math.max(C[i + 1].y - vh * .58, prev[0] + s.total * .24), s.start + s.total]) })
       const last = map[map.length - 1][0]; if (id === 'b' && last > max) { const n = map.length, y0 = map[Math.max(0, n - 4)][0]; for (let i = n - 3; i < n; i++) map[i][0] = y0 + (map[i][0] - y0) * (max - y0) / (last - y0) }
       const g = { id, segs, pegs: C, total: L, map, cur: still ? L : (old[id] || 0) * L }; groups.push(g); settle(g)
@@ -69,12 +69,14 @@ export function pageThread({ svg, needle, main, still }) {
     }
   }
   function frame(dt) {
-    if (still) return; dt = Math.min(dt, 60); const y = scrollY, k = 1 - Math.exp(-dt * .0075); let show = null
+    if (still || !groups.length) return; dt = Math.min(dt, 60); const y = scrollY, k = 1 - Math.exp(-dt * .0075); let show = null
     for (const g of groups) {
-      const w = want(g, y), was = g.cur; g.cur += (w - g.cur) * k; if (Math.abs(w - g.cur) < .3) g.cur = w; step(g, dt, g.cur !== was)
+      const w = g.id === 'a' && api.onward?.() ? g.total : want(g, y), was = g.cur; g.cur += (w - g.cur) * k; if (g.id === 'a' && w === g.total) g.cur = y > g.pegs.at(-1).y ? w : Math.min(w, g.cur + dt * .5) /* never keep the next thread waiting */; if (Math.abs(w - g.cur) < .3) g.cur = w; step(g, dt, g.cur !== was)
       if (g.cur > 1 && y > g.map[0][0] && (g.id === 'b' || g.cur < g.total - 2)) show = g
     }
     if (api.held) return
+    // at the board section the needle changes hands, so it must vanish and return in the same instant
+    const over = groups[0].cur >= groups[0].total - 2; if (over !== api.passed) { api.passed = over; if (!show || show === groups[0]) { gsap.killTweensOf(needle); vis = !!show; gsap.set(needle, { autoAlpha: vis ? 1 : 0, scale: 1 }) } }
     if (show) {
       const [x, yy] = at(show, show.cur), [bx, by] = at(show, show.cur - 3), [cx, cy] = at(show, show.cur + 3), a = Math.atan2(cy - by, cx - bx) * 180 / Math.PI, da = ((a - angle + 540) % 360) - 180
       angle = active !== show ? a : angle + da * Math.min(1, k * 2.4); active = show; gsap.set(needle, { x, y: yy, rotation: angle })
@@ -82,6 +84,6 @@ export function pageThread({ svg, needle, main, still }) {
     setN(!!show)
   }
   // after a jump, land with the thread already wound to this point
-  function snap() { for (const g of groups) { g.cur = still ? g.total : want(g, scrollY); settle(g) } active = null }
+  function snap() { for (const g of groups) { g.cur = still ? g.total : want(g, scrollY); settle(g) } active = null; api.passed = groups[0].cur >= groups[0].total - 2 }
   return api
 }

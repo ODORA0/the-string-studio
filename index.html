@@ -51,16 +51,15 @@
       <i class="peg" data-loop style="left:7%;top:12%"></i>
       <p class="big">There is no paint in the picture. Every colour is a length of thread, pulled tight between two nails.</p>
       <i class="peg" data-color="#F0501E" style="left:95%;top:43%"></i>
-      <i class="peg" style="left:17%;top:88%"></i>
-      <i class="peg ghost" style="left:50%;top:128%"></i>
+      <i class="peg" data-color="#1C93F0" style="left:17%;top:84%"></i>
+      <i class="peg ghost" style="left:50%;top:100%"></i>
     </div>
   </section>
-
-  <section id="macro" data-tone="dark"><div class="stick"><div class="iris"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/img/macro-tall.webp" width="1060" height="1800"><img src="/img/macro.webp" alt="Close view of a finished sunburst: red, orange and yellow thread wound between rows of steel nails on a black board" width="2400" height="1350"></picture></div></div></section>
 
   <section id="made" class="navy" data-tone="dark">
     <div class="stick">
       <canvas id="frames" role="img" aria-label="A board being nailed and then wound with blue thread, ending on a finished piece"></canvas>
+      <svg class="lead-line" aria-hidden="true"></svg><img class="needle lead-needle" src="/img/needle.webp" alt="" aria-hidden="true">
       <div class="made-copy">
         <h2>How a board becomes a picture</h2>
         <ol>
@@ -69,6 +68,8 @@
           <li><h3>Wind the thread</h3><p>Every line is dead straight. The curves only appear where the lines cross.</p></li>
           <li><h3>Hang it up</h3><p>This last one is a photograph: a blue ring made at the studio.</p></li>
         </ol>
+        <div class="guide"><ol class="dots" id="made-dots" aria-label="Steps"></ol>
+        <button class="cue" id="made-cue" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg><span></span></button></div>
       </div>
     </div>
   </section>
@@ -77,16 +78,22 @@
     <div class="stick">
       <div class="track">
         <svg class="line" aria-hidden="true"></svg>
-        <div class="wall-intro"><h2>On the wall</h2><p>Eleven patterns from the studio. Pick any of them, then choose your own colours and size.</p></div>
+        <div class="wall-intro"><h2>On the wall</h2><p>Eleven patterns from the studio. Pick any of them, then choose your own colours and size.</p><p class="wall-hint">Keep scrolling, or use the arrows, to walk along the wall.</p></div>
         <img class="needle wall-needle" src="/img/needle.webp" alt="" aria-hidden="true">
       </div>
+      <nav class="stepper" aria-label="Pieces on the wall">
+        <button type="button" id="w-prev" aria-label="Previous piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <ol class="dots" id="w-dots"></ol>
+        <p id="w-count" aria-live="polite"></p>
+        <button type="button" id="w-next" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </nav>
     </div>
   </section>
 
   <section id="made-for" data-tone="light" data-thread="b">
+    <i class="peg ghost from-wall" data-color="#DE1F63"></i>
     <div class="wrap">
-      <i class="peg ghost" data-color="#2F7C80" style="left:112%;top:-40px"></i>
-      <i class="peg sm-right" data-loop style="left:84%;top:150px"></i>
+      <i class="peg sm-right" data-color="#2F7C80" data-loop style="left:84%;top:150px"></i>
       <h2 class="lead">Most pieces are made for someone in particular</h2>
       <div id="kinds"></div>
     </div>

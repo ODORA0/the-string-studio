@@ -13,19 +13,9 @@ def homog(src,dst):
     return np.append(np.linalg.solve(np.array(M,float),np.array(b,float)),1).reshape(3,3)
 def ap(H,p):
     q=H@np.array([p[0],p[1],1.]); return q[:2]/q[2]
-# corners clockwise from the one that becomes top-left, in % of the photo. disc = left,right,top,bottom nails.
+# the real ring that ends the board sequence. corners clockwise from the one that becomes top-left, in % of the photo. disc = left,right,top,bottom nails.
 B={
  'ring-blue':('2bf0b4dd',[(9,57.3),(49.5,20),(103,40.6),(66.5,94)],[(23,51),(93.7,52),(57,26.8),(57,78)]),
- 'swirl-gold':('44e18edc',[(-1,53.5),(41,14),(101,45.5),(53,93)],[(13,47),(81.3,49),(47,25.2),(45,77.8)]),
- 'star-ten':('27ff6a1c',[(0.8,47),(51.3,11.6),(101.5,45),(55.5,84.2)],None),
- 'flower-rose':('a59f9075',[(8.3,14.6),(91.3,14.9),(90.8,77.3),(7.3,77.3)],None),
- 'leaf-cream':('9f97774c',[(11,18.6),(89.5,15.1),(91,78.2),(9.4,76)],None),
- 'eye-green':('4682c810',[(36,15.8),(94.7,35.7),(69.6,82),(7.3,61.8)],None),
- 'leaf-diamond':('cba72d96',[(6,51),(53,17.8),(99.6,55),(47.1,89)],None),
- 'swirl-orange':('02d92d31',[(8,35.8),(64,12),(101,47),(34.5,75)],[(21.7,43),(83.8,43),(54,20.8),(51,65.2)]),
- 'drop-sunset':('7299abc0',[(1,55.5),(40,1.5),(103,28),(66.5,89)],[(12.2,49),(98.5,50),(50,12.6),(56,78.2)]),
- 'sweep-yellow':('661ab613',[(8.5,46.5),(61,25),(101,58),(40,93)],[(20,54),(85.2,52),(55,32),(51,77.8)]),
- 'ring-rose':('066e887f',[(2,8.7),(102,3.5),(97.5,71),(15.5,75.7)],[(10,40),(98.3,36),(53,6.8),(56,73.2)]),
 }
 N=1000
 HIRES={'4682c810','9f97774c','cba72d96','066e887f'}
@@ -57,8 +47,4 @@ for k in LIST:
     if k in BARS: im=debar(im)
     im.thumbnail((1100,1400),Image.LANCZOS);im.save(f'{OUT}/photo/{k}.webp',quality=78,method=6);meta[k]=im.size
     sm=im.copy();sm.thumbnail((560,1100),Image.LANCZOS);os.makedirs(f'{OUT}/photo/s',exist_ok=True);sm.save(f'{OUT}/photo/s/{k}.webp',quality=76,method=6)
-# the close-up: a wide crop for desktops and a tall one for phones, from the same sharp photo
-im=load('d40b6ee2')
-for n,b,z in (('macro',(0,590,1840,1625),(2400,1350)),('macro-tall',(330,330,1390,2130),(1060,1800))):
-    im.crop(b).resize(z,Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4,60,2)).save(f'{OUT}/{n}.webp',quality=82,method=6)
 json.dump(meta,open(HERE+'/../src/photo-sizes.json','w'))

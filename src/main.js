@@ -7,11 +7,12 @@ import { Flip } from 'gsap/Flip'
 import Lenis from 'lenis'
 import sizes from './photo-sizes.json'
 import { say, flag, unflag } from './notes.js'
-import { STUDIO, WALL, SQUARE, KINDS, PHOTOS, GROUPS } from './data.js'
+import { STUDIO, WALL, KINDS, PHOTOS, GROUPS } from './data.js'
 import { get } from './get.js'
 import { sound } from './sound.js'
 import { loom } from './loom.js'
 import { pageThread } from './thread.js'
+import { leadThread } from './lead.js'
 import { finale } from './heart.js'
 import { namer, THREADS, BOARDS, EXTRAS, IDEAS, readDesign } from './namer.js'
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip)
@@ -26,8 +27,9 @@ $$('.peg').forEach(p => p.append(el(`<img src="${base}img/nail.webp" alt="">`)))
 
 // ---------- content from data ----------
 const track = $('.track'), line = $('.track > .line')
-const hangs = WALL.map(([id, name, note, src], i) => {
-  const h = el(`<button type="button" class="hang ${SQUARE.includes(id) ? 'sq' : 'disc'}" data-size="${[1, .8, .92, 1.06, .78, 1][i % 6]}" data-drop="${[.1, .3, .16, .06, .34, .12][i % 6]}"><img class="hook" src="${base}img/nail.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L12 100M50 0L88 100" vector-effect="non-scaling-stroke"/></svg><span class="piece"><img src="${base}img/art/${id}.webp" alt="" width="1000" height="1000" loading="lazy"></span><b>${name}</b><em>${note}</em></button>`)
+const hangs = WALL.map(([name, note, src], i) => { // the studio's own photos, whole, hung as prints
+  const h = el(`<button type="button" class="hang" data-size="${[1, .9, .96, 1, .88, .94][i % 6]}" data-drop="${[.3, 1, .5, 0, .9, .2][i % 6]}"><img class="hook" src="${base}img/nail.webp" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L12 100M50 0L88 100" vector-effect="non-scaling-stroke"/></svg><span class="piece">${img(src, '', '(max-width:760px) 74vw, 420px')}</span><b>${name}</b><em>${note}</em></button>`)
+  h.ratio = sizes[src][1] / sizes[src][0]
   h.addEventListener('click', () => view(src, name, `A pattern like “${name}” (${note.toLowerCase()}).`, 'A pattern', $('.piece img', h))); track.append(h); return h
 })
 KINDS.forEach((k, i) => $('#kinds').append(el(`<article class="kind ${i % 2 ? 'flip' : ''}">
@@ -138,7 +140,7 @@ lenis?.on('scroll', ScrollTrigger.update); gsap.ticker.lagSmoothing(0)
 // ---------- jumping: links cut straight to a section, nothing scrolls past ----------
 const veil = el('<div class="veil" aria-hidden="true"></div>'); document.body.append(veil); let jumping = false
 function land(y) {
-  jumping = true; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); ScrollTrigger.update(); thread.snap(); header(true)
+  jumping = true; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); ScrollTrigger.update(); thread.snap(); leadTo(0); header(true)
   requestAnimationFrame(() => requestAnimationFrame(() => { jumping = false }))
 }
 async function jump(hash, push = true) {
@@ -158,7 +160,7 @@ speakers.forEach(b => { b.onclick = async () => { const on = await sound.toggle(
 if (!still) gsap.to(board.S, { rot: 1.1, ease: 'none', onUpdate: () => gsap.set('#loom', { rotation: board.S.rot * 57.2958 }), scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
 
 // ---------- thread, pegs and swinging photos ----------
-const thread = pageThread({ svg: $('.thread'), needle: $('.page-needle'), main: $('#main'), still })
+const thread = pageThread({ svg: $('.thread'), needle: $('.page-needle'), main: $('#main'), still }); thread.onward = () => lu > .002
 const swing = (t, a, d = 2.6) => gsap.fromTo(t, { rotation: a }, { rotation: 0, duration: d, ease: 'elastic.out(1.4,.22)', overwrite: true })
 document.addEventListener('peg', e => {
   const p = e.target; if (still) return; if (jumping) { gsap.set(p.firstElementChild, { y: e.detail ? 0 : -16, scale: e.detail ? 1 : 1.12, overwrite: true }); if (p.classList.contains('end')) finish(e.detail); return }
@@ -168,68 +170,103 @@ document.addEventListener('peg', e => {
 })
 const NS = 'http://www.w3.org/2000/svg', finish = finale({ cv: $('#heart'), peg: $('.peg.end'), needle: $('.page-needle'), main: $('#main'), thread, still })
 
-// ---------- blender sequence ----------
-// Files are fetched once and kept compressed. Only frames near the current one are held decoded,
-// and decoding happens off the main thread, so scrolling never waits for a picture.
-const fc = $('#frames'), fx = fc.getContext('2d'), tall = innerWidth < innerHeight, FN = tall ? 60 : 108, blobs = Array(FN), bmp = new Map(), busy = new Set(), KEY = 12, NEAR = 9; let fp = still ? 1 : 0, dir = 1, loading = false, shown = '', real = null, ready
-const frameReady = new Promise(r => { ready = r }), src = i => `${base}frames/${tall ? 'm' : 'd'}/${String(i).padStart(3, '0')}.webp`, target = () => Math.round(clamp(fp / .88) * (FN - 1)), keep = i => i % KEY === 0 || i === FN - 1
-async function decode(i) { if (!blobs[i] || bmp.has(i) || busy.has(i)) return; busy.add(i); try { const b = await createImageBitmap(blobs[i]); if (keep(i) || Math.abs(i - target()) <= NEAR + 5) { bmp.set(i, b); ready(); paint() } else b.close() } catch {} busy.delete(i) }
-function around() { const t = target(); for (const [i, b] of bmp) if (!keep(i) && Math.abs(i - t) > NEAR + 5) { b.close(); bmp.delete(i) } for (let o = 0; o <= NEAR && busy.size < 6; o++) { decode(t + o * dir); if (o < 5) decode(t - o * dir) } }
-async function loadFrames() {
-  if (loading) return; loading = true; get(`${base}img/art/ring-blue.webp`).then(r => r.blob()).then(createImageBitmap).then(b => { real = b; shown = ''; paint() }).catch(() => {})
-  const all = [...Array(FN).keys()], o = still ? [FN - 1] : [0, ...all.filter(keep), ...all.filter(i => i % 4 === 0), ...all].filter((v, i, a) => a.indexOf(v) === i)
-  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (o.length) { const i = o.shift(); try { blobs[i] = await (await get(src(i))).blob(); if (keep(i) || Math.abs(i - target()) <= NEAR) await decode(i) } catch {} } }))
+// ---------- how a board becomes a picture ----------
+// drawn live in 3D (see board.js), so it moves with every pixel of scroll. fp is where the drawing is, aim is where the scroll is.
+const fc = $('#frames'); let fp = still ? 1 : 0, aim = fp, scene3 = null, asked = false, drawn = '', fw = 0, fh = 0, ready
+const frameReady = new Promise(r => { ready = r })
+async function openBoard() {
+  if (asked) return; asked = true
+  try { const { boardScene } = await import('./board.js'); scene3 = await boardScene(fc, { ring: `${base}img/art/ring-blue.webp`, small: innerWidth < 861 }); fit(); scene3.warm(); drawn = ''; paint() }
+  catch { fc.replaceWith(el(`<img id="frames" class="flat" src="${base}img/board.webp" alt="A finished board wound with blue thread">`)) } // no 3D on this device: show the finished board
+  ready()
 }
-let fw = 0, fh = 0
-function paint() {
-  if (!fw) return; const w = fw, h = fh, d = Math.min(1.5, devicePixelRatio || 1), t = target(); let k = -1; for (let o = 0; o < FN && k < 0; o++) k = bmp.has(t - o) ? t - o : bmp.has(t + o) ? t + o : -1; if (k < 0) return
-  const a = real ? clamp((fp - .9) / .06) : 0, id = `${k} ${a.toFixed(3)} ${w} ${h}`; if (id === shown) return; shown = id; const f = bmp.get(k)
-  if (fc.width !== Math.round(w * d)) fc.width = Math.round(w * d); if (fc.height !== Math.round(h * d)) fc.height = Math.round(h * d)
-  const wide = w > h, s = wide ? Math.max(w / f.width, h / f.height) : Math.max(w / f.width, h * .72 / f.height), iw = f.width * s, ih = f.height * s, cx = wide ? w / 2 + w * .13 : w / 2, cy = wide ? h / 2 : h * .34
-  fx.setTransform(d, 0, 0, d, 0, 0); fx.clearRect(0, 0, w, h); fx.drawImage(f, cx - iw / 2, cy - ih / 2, iw, ih)
-  if (wide) fx.drawImage(f, 0, 0, 2, f.height, 0, cy - ih / 2, cx - iw / 2 + 1, ih)
-  if (a) { const D = ih * .722; fx.globalAlpha = a; fx.drawImage(real, cx - D / 2, cy - D / 2, D, D); fx.globalAlpha = 1 }
+function fit() {
+  if (!scene3 || !fw) return; const wide = innerWidth > 860, room = fh - 264 + 12, height = wide ? Math.min(Math.max(fh, fw / 1.7), fw * .8) : Math.min(fw / .8, room / .76)
+  scene3.size(fw, fh, { height, x: wide ? fw * .13 : 0, y: wide ? 0 : room / 2 - fh / 2 }); drawn = ''
 }
-const steps = $$('#made li'), marks = [0, .1, .4, .9]
-const step = () => { const n = still ? -1 : marks.filter(m => fp >= m).length - 1; steps.forEach((s, i) => s.classList.toggle('on', i === n)) }
-new ResizeObserver(([e]) => { fw = e.contentRect.width; fh = e.contentRect.height; paint() }).observe(fc); step()
-loadFrames()
-if (!still) ScrollTrigger.create({ trigger: '#made', start: 'top top', end: 'bottom bottom', onUpdate: s => { dir = s.direction; fp = s.progress; around(); paint(); step() } })
+function paint() { if (!scene3 || !fw) return; const id = fp.toFixed(5); if (id === drawn) return; drawn = id; scene3.draw(clamp(fp / .88), clamp((fp - .89) / .07)) }
+// the thread that arrives from the section above and leaves for the wall
+const made = $('#made'), lead = leadThread({ svg: $('.lead-line'), needle: $('.lead-needle') }), TIED = .38 * .88, DONE = .93 * .88; let lu = 0, leadId = ''
+const exitX = () => innerWidth > 860 ? $('.made-copy').getBoundingClientRect().right + 12 : 8
 
-// ---------- iris into the close-up ----------
-if (!still) gsap.timeline({ scrollTrigger: { trigger: '#macro', start: 'top 85%', end: 'bottom bottom', scrub: true } })
-  .fromTo('.iris', { clipPath: 'circle(3% at 50% 28%)' }, { clipPath: 'circle(115% at 50% 50%)', ease: 'power1.in', duration: .62 }).fromTo('.iris img', { scale: 1.9, yPercent: -45 }, { scale: 1, yPercent: 0, ease: 'none', duration: 1 }, 0)
+function leadTo(dt) {
+  if (!fw) return; const top = made.getBoundingClientRect().top; if (top > innerHeight || top < -made.offsetHeight) { if (top > innerHeight) lu = 0; return }
+  const goal = still ? 1 : !thread.passed ? 0 : clamp(1 - top / (innerHeight * .58)) * .3 + clamp(aim / TIED) * .7
+  lu = dt === 0 || Math.abs(goal - lu) < .0002 ? goal : lu + (goal - lu) * (1 - Math.exp(-dt / 90)); if (fp >= TIED) lu = 1; const v = still ? 1 : fp > .9995 ? 1 : clamp((fp - DONE) / (1 - DONE))
+  const id = `${lu.toFixed(4)} ${fp.toFixed(5)} ${fw} ${fh} ${!!scene3}`; if (id === leadId) return; leadId = id
+  const wide = innerWidth > 860, w = fw, h = fh, s = scene3?.spots() ?? { nail: [w * (wide ? .63 : .5), h * .14], eye: [w * .6, h * .14], tip: [w * .63, h * .22], last: [w * (wide ? .63 : .5), h * (wide ? .85 : .52)], lastTip: [w * (wide ? .55 : .3), h * (wide ? .85 : .52)] }
+  lead(lu, v, { w, h, wide, x0: thread.end(), dir: thread.heading(), x1: exitX(), ...s })
+}
+// follow the scroll with a little give, so the steps of a mouse wheel or a finger never show
+const follow = dt => { if (fp === aim) return; const d = aim - fp; fp = Math.abs(d) < .00004 ? aim : fp + d * (1 - Math.exp(-dt / 90)); paint(); step() }
+const steps = $$('.made-copy > ol > li'), marks = [0, .1, .4, .9], stops = [0, .26, .74, 1], cue = $('#made-cue'), said = ['Scroll to hammer the nails', 'Keep scrolling to wind the thread', 'Keep scrolling to finish it', 'Finished. On to the wall']
+// the arrow and the dots scroll the page for you, slowly enough to watch the board being made
+const roll = n => { if (n >= stops.length) return jump('#wall'); const m = $('#made'), y = m.getBoundingClientRect().top + scrollY + 1 + stops[n] * (m.offsetHeight - innerHeight - 2); lenis ? lenis.scrollTo(y, { duration: 2.2, easing: t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 }) : scrollTo({ top: y, behavior: 'smooth' }) }
+const nails = steps.map((s, i) => { const b = el(`<button type="button" aria-label="${$('h3', s).textContent}"></button>`), li = el('<li></li>'); b.onclick = () => roll(i); li.append(b); $('#made-dots').append(li); return b }); let stage = -1
+cue.onclick = () => roll(stage + 1)
+const step = () => {
+  const n = marks.filter(m => fp >= m).length - 1; $('#made-dots').style.setProperty('--at', n > 2 ? 1 : (n + (fp - marks[n]) / (marks[n + 1] - marks[n])) / 3); if (n === stage) return; stage = n; $('span', cue).textContent = said[n]
+  steps.forEach((s, i) => s.classList.toggle('on', !still && i === n)); nails.forEach((b, i) => { b.classList.toggle('done', i < n); i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current') })
+}
+new ResizeObserver(([e]) => { fw = e.contentRect.width; fh = e.contentRect.height; fit(); paint() }).observe(fc); step()
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); openBoard() } }, { rootMargin: '400% 0px' }).observe(fc)
+if (!still) ScrollTrigger.create({ trigger: '#made', start: 'top top', end: 'bottom bottom', onUpdate: s => { aim = s.progress; if (jumping) { fp = aim; paint(); step() } } })
+
 if (!still) document.fonts.ready.then(() => { const s = new SplitText('.big', { type: 'words' }); gsap.fromTo(s.words, { opacity: .16 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.big', start: 'top 82%', end: 'bottom 52%', scrub: true } }) })
 
 // ---------- the wall ----------
 const wall = $('#wall'), wn = $('.wall-needle'); let spans = [], WW = 0, wx = 0, wa = 0
 function hangUp() {
-  const vh = $('#wall .stick').clientHeight, vw = innerWidth, sm = vw < 760, unit = Math.min(vh * .56, sm ? vw * .8 : 620), y0 = vh * (sm ? .26 : .17); let x = sm ? vw * .92 : vw * .5; const pins = [[-40, y0 * .5]]
-  hangs.forEach((h, i) => { const s = unit * h.dataset.size, drop = vh * .12 + vh * .12 * h.dataset.drop, y = y0 + (i % 2 ? vh * .022 : -vh * .022); x += s / 2 + unit * .1; Object.assign(h.style, { left: x - s / 2 + 'px', top: y + 'px', width: s + 'px' }); h.style.setProperty('--drop', drop + 'px'); h.x = x; pins.push([x, y]); x += s / 2 + unit * .1 })
-  WW = x + vw * (sm ? .1 : .08); pins.push([WW + 200, y0 * .6]); track.style.width = WW + 'px'; line.setAttribute('width', WW + 220); line.setAttribute('height', vh)
+  const vh = $('#wall .stick').clientHeight, vw = innerWidth, sm = vw < 760, y0 = vh * (sm ? .15 : .13), lo = vh * .055, room = vh - y0 - vh * .022 - lo * 1.7 - 160, unit = Math.min(room / 1.34, vw * (sm ? .74 : .4), 620), gap = unit * (sm ? .12 : .17); let x = vw * (sm ? .74 : .5); const pins = [[exitX(), -6]] // straight on from where the board section's thread runs out
+  hangs.forEach((h, i) => { const s = unit * h.dataset.size * Math.min(1, 1.34 / h.ratio), drop = lo * (1 + .7 * h.dataset.drop), y = y0 + (i % 2 ? vh * .022 : -vh * .022); x += s / 2 + gap; Object.assign(h.style, { left: x - s / 2 + 'px', top: y + 'px', width: s + 'px' }); h.style.setProperty('--drop', drop + 'px'); h.x = x; pins.push([x, y]); x += s / 2 + gap })
+  WW = Math.max(x + vw * .08, hangs.at(-1).x + vw / 2); pins.push([WW - vw + document.documentElement.clientWidth - (sm ? 14 : 28), vh + 2]); // down past the last piece and out of the bottom, to the section below
+  track.style.width = WW + 'px'; line.setAttribute('width', WW + 220); line.setAttribute('height', vh)
   line.replaceChildren(); const P = (d, c, x = {}) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); e.setAttribute('stroke', c); for (const k in x) e.setAttribute(k, x[k]); line.append(e); return e }
-  spans = pins.slice(1).map(([a, b], i) => { const p = pins[i], q = [(p[0] + a) / 2, (p[1] + b) / 2 + vh * .05], d = `M${p}Q${q} ${a} ${b}`, e = [P(d, '#04141f', { 'stroke-opacity': .18, transform: 'translate(3 9)' }), P(d, '#DE1F63'), P(d, '#fff', { class: 'tw', 'stroke-dasharray': '2.5 4' })]; return { p, q, r: [a, b], e, len: e[1].getTotalLength(), was: still ? 1 : -1 } })
+  spans = pins.slice(1).map(([a, b], i) => { const p = pins[i], q = [(p[0] + a) / 2, (p[1] + b) / 2 + vh * .05], last = i === pins.length - 2, d = last ? `M${p}C${p[0] + (a - p[0]) * .5} ${p[1] + vh * .09} ${a} ${p[1] + vh * .02} ${a} ${b}` : i ? `M${p}Q${q} ${a} ${b}` : `M${p}C${p[0]} ${vh * .1} ${p[0] + (a - p[0]) * .45} ${b + vh * .07} ${a} ${b}`, e = [P(d, '#04141f', { 'stroke-opacity': .18, transform: 'translate(3 9)' }), P(d, '#DE1F63'), P(d, '#fff', { class: 'tw', 'stroke-dasharray': '2.5 4' })]; return { p, q, r: [a, b], e, len: e[1].getTotalLength(), was: still ? 1 : -1 } })
   if (!still) wall.style.height = WW - vw + vh * 1.15 + 'px';
 }
 hangUp()
 if (!still) {
   hangs.forEach(h => h.classList.add('wait')); gsap.set(hangs, { rotation: -16 }); const sway = hangs.map(h => gsap.quickTo(h, 'rotation', { duration: 1.1, ease: 'elastic.out(1.2,.35)' }))
   const setX = gsap.quickSetter(track, 'x', 'px')
-  const reveal = tip => hangs.forEach((h, i) => { if (!h.up && tip >= h.x) { h.up = true; h.classList.remove('wait'); sway[i](0); if (!jumping) sound.pluck((i * 3 % 8) / 8, .4) } })
+  const reveal = tip => hangs.forEach((h, i) => { if (!h.up && (tip >= h.x || !i && tip > innerWidth * .7)) { h.up = true; h.classList.remove('wait'); sway[i](0); if (!jumping) sound.pluck((i * 3 % 8) / 8, .4) } })
   ScrollTrigger.create({
-    trigger: wall, start: 'top 60%', end: 'bottom bottom', onUpdate() {
-      const vw = innerWidth, r = wall.getBoundingClientRect(), run = Math.max(1, r.height - innerHeight), off = clamp(-r.top / run) * (WW - vw), entry = clamp((innerHeight * .6 - r.top) / (innerHeight * .6)), tip = off + vw * (.02 + .8 * entry) + clamp((-r.top / run - .9) * 10) * vw * .4
+    trigger: wall, start: 'top bottom', end: 'bottom bottom', onUpdate() {
+      const vw = innerWidth, r = wall.getBoundingClientRect(), run = Math.max(1, r.height - innerHeight), off = clamp(-r.top / run) * (WW - vw), entry = clamp(1 - r.top / innerHeight), x0 = spans[0].p[0], far = Math.max(vw * .82, x0 + 20), tip = off + x0 + (far - x0) * entry + clamp((-r.top / run - .9) * 10) * (spans.at(-1).r[0] - (WW - vw) - far)
       setX(-off); let nx, ny, na = 0
       for (const s of spans) { // each span is a quadratic whose x runs evenly with t, so t is simply how far along x we are
         const t = clamp((tip - s.p[0]) / (s.r[0] - s.p[0])), u = 1 - t
         if (t > 0 || s === spans[0]) { nx = u * u * s.p[0] + 2 * u * t * s.q[0] + t * t * s.r[0]; ny = u * u * s.p[1] + 2 * u * t * s.q[1] + t * t * s.r[1]; na = Math.atan2(u * (s.q[1] - s.p[1]) + t * (s.r[1] - s.q[1]), u * (s.q[0] - s.p[0]) + t * (s.r[0] - s.q[0])) * 57.3 }
+        if (t > 0 && s === spans.at(-1) || s === spans[0] && t < 1) { const L = t * s.len, a = s.e[1].getPointAtLength(L), b = s.e[1].getPointAtLength(Math.max(0, L - 3)), c = L > 3 ? a : s.e[1].getPointAtLength(3); nx = a.x; ny = a.y; na = Math.atan2(c.y - b.y, c.x - b.x) * 57.3 }
         if (t === s.was) continue; s.was = t; const L = t * s.len; s.e.forEach((e, i) => { e.style.visibility = t ? '' : 'hidden'; e.setAttribute('stroke-dasharray', i === 2 ? (t === 1 ? '2.5 4' : '2.5 4 '.repeat(L / 6.5 | 0) + '0 9999') : t === 1 ? 'none' : `${L} 9999`) })
       }
-      wa += (na - wa) * .3; gsap.set(wn, { x: nx, y: ny, rotation: wa }); reveal(tip)
+      where(off); wa += (na - wa) * .3; gsap.set(wn, { x: nx, y: ny, rotation: wa }); reveal(tip)
       const v = off - wx; wx = off; if (Math.abs(v) > 2) { hangs.forEach((h, i) => { if (h.up && Math.abs(h.x - off - vw / 2) < vw) sway[i](clamp(v * .22, -9, 9) * (1 + (i % 3) * .2)) }); clearTimeout(wall.t); wall.t = setTimeout(() => hangs.forEach((h, i) => h.up && sway[i](0)), 70) }
     }
   })
-  hangs.forEach((h, i) => { h.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && h.up) { sound.pluck(h.offsetWidth / 700, .5); sway[i]((e.clientX - h.getBoundingClientRect().left) / h.offsetWidth < .5 ? 5 : -5); clearTimeout(h.t); h.t = setTimeout(() => sway[i](0), 160) } }); h.addEventListener('focus', () => { if (!h.matches(':focus-visible')) return; h.up = true; h.classList.remove('wait'); sway[i](0); const r = wall.offsetTop + h.x - innerWidth / 2; (lenis ? lenis.scrollTo(r, { immediate: true }) : scrollTo(0, r)) }) })
+  hangs.forEach((h, i) => { h.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && h.up) { sound.pluck(h.offsetWidth / 700, .5); sway[i]((e.clientX - h.getBoundingClientRect().left) / h.offsetWidth < .5 ? 5 : -5); clearTimeout(h.t); h.t = setTimeout(() => sway[i](0), 160) } }); h.addEventListener('focus', () => { if (!h.matches(':focus-visible')) return; h.up = true; h.classList.remove('wait'); sway[i](0); walk(i, true) }) })
+  // ---- stepper: arrows, one dot per piece, and dragging sideways
+  const dots = hangs.map((h, i) => { const b = el(`<button type="button" aria-label="${WALL[i][0]}"></button>`), li = el('<li></li>'); b.onclick = () => walk(i); li.append(b); $('#w-dots').append(li); return b })
+  const prev = $('#w-prev'), next = $('#w-next'), count = $('#w-count'); let at = -2, off0 = 0, going = null
+  const spot2 = i => clamp(hangs[i].x - innerWidth / 2, 0, WW - innerWidth), yOf = off => wall.getBoundingClientRect().top + scrollY + off / (WW - innerWidth) * (wall.offsetHeight - innerHeight)
+  function where(off) {
+    off0 = off; $('#w-dots').style.setProperty('--at', clamp((off - spot2(0)) / (spot2(hangs.length - 1) - spot2(0))))
+    let n = off < spot2(0) * .5 ? -1 : hangs.reduce((b, h, i) => Math.abs(spot2(i) - off) <= Math.abs(spot2(b) - off) ? i : b, 0); if (n === at) return; at = n
+    dots.forEach((d, i) => { d.classList.toggle('done', i < n); i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current') }); prev.disabled = n < 0; count.textContent = n < 0 ? `${hangs.length} pieces` : `${n + 1} of ${hangs.length}`
+    next.setAttribute('aria-label', n === hangs.length - 1 ? 'Go on to the next section' : 'Next piece')
+  }
+  const glide = (y, now) => { if (lenis) lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: .9, onComplete: () => { going = null } }); else scrollTo({ top: y, behavior: now ? 'instant' : 'smooth' }) }
+  function walk(i, now) { going = i; glide(i < 0 ? yOf(0) + 1 : yOf(spot2(i)), now); clearTimeout(walk.t); walk.t = setTimeout(() => { going = null }, 1000) }
+  // quick taps count from where the last tap was heading
+  prev.onclick = () => walk(Math.max(-1, (going ?? at) - 1)); next.onclick = () => { const n = (going ?? at) + 1; n < hangs.length ? walk(n) : jump('#made-for') }
+  addEventListener('wheel', () => { going = null }, { passive: true }); where(0)
+  let grab = null; const stick = $('#wall .stick')
+  stick.addEventListener('pointerdown', e => { if (e.button || e.target.closest('.stepper')) return; grab = { x: e.clientX, off: off0, on: false } })
+  addEventListener('pointermove', e => { if (!grab) return; const d = grab.x - e.clientX; if (!grab.on && Math.abs(d) < 8) return; grab.on = true; wall.classList.add('drag'); glide(yOf(clamp(grab.off + d * 1.3, 0, WW - innerWidth)), true) })
+  const drop = () => { if (grab?.on) { wall.classList.remove('drag'); const stop = e => { e.stopPropagation(); e.preventDefault() }; addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => removeEventListener('click', stop, { capture: true }), 60) } grab = null }
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop); stick.addEventListener('dragstart', e => e.preventDefault())
+  // on phones the guides need the corner that Back to top sits in
+  const inside = new Set(), io = new IntersectionObserver(es => { es.forEach(e => inside[e.isIntersecting ? 'add' : 'delete'](e.target)); document.body.classList.toggle('guided', inside.size > 0) }, { rootMargin: '-50% 0px -50% 0px' }); io.observe(wall); io.observe($('#made'))
 }
 
 // ---------- name studio ----------
@@ -277,10 +314,10 @@ async function arrive() {
   for (const ms of [300, 700, 1500]) { await new Promise(r => setTimeout(r, ms)); const t = $(location.hash); if (touched || !t) return; const d = t.getBoundingClientRect().top; if (Math.abs(d) > 4) land(d + scrollY + 1) }
 }
 document.fonts.ready.then(() => { measure(); header(true); thread.build(); if (location.hash && $(location.hash)) arrive(); board.intro(); if (!still) gsap.from('.hero-copy > *', { y: 26, autoAlpha: 0, duration: .9, stagger: .1, ease: 'power3.out' }) })
-gsap.ticker.add((t, dt) => { lenis?.raf(t * 1000); thread.frame(dt); header() })
+gsap.ticker.add((t, dt) => { lenis?.raf(t * 1000); thread.frame(dt); follow(dt); leadTo(dt); header() })
 // decode pictures a couple of screens before they are needed
 const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); e.target.loading = 'eager'; e.target.decode().catch(() => {}) } }), { rootMargin: '250% 0px 250% 0px' })
-const watch = () => $$('main img[loading=lazy], .iris img').forEach(i => near.observe(i)); watch(); new MutationObserver(watch).observe(grid, { childList: true })
+const watch = () => $$('main img[loading=lazy]').forEach(i => near.observe(i)); watch(); new MutationObserver(watch).observe(grid, { childList: true })
 // the wall slides sideways, so ask for all its pictures together
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); $$('.piece img').forEach(i => { i.loading = 'eager'; i.decode().catch(() => {}) }) } }, { rootMargin: '400% 0px' }).observe(wall)
 if (import.meta.env.DEV) window.__s = { sound, jump, lenis, thread, ScrollTrigger, gsap }

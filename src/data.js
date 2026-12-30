@@ -11,20 +11,20 @@ export const STUDIO = {
   },
 }
 
+// name, description, first 8 characters of the photo's file name
 export const WALL = [
-  ['ring-blue', 'Blue ring', 'Three blues on black', '2bf0b4dd'],
-  ['star-ten', 'Ten-point star', 'Yellow and crimson', '27ff6a1c'],
-  ['drop-sunset', 'Sunset drop', 'Yellow, green, orange', '7299abc0'],
-  ['eye-green', 'The eye', 'Green and sand', '4682c810'],
-  ['swirl-gold', 'Gold swirl', 'Yellow and white', '44e18edc'],
-  ['flower-rose', 'Eight-petal flower', 'Dusty rose', 'a59f9075'],
-  ['swirl-orange', 'Ember swirl', 'One orange thread', '02d92d31'],
-  ['leaf-cream', 'Leaf', 'Cream on black', '9f97774c'],
-  ['ring-rose', 'Folded ring', 'Rose, white, maroon', '066e887f'],
-  ['sweep-yellow', 'Sun sweep', 'One yellow thread', '661ab613'],
-  ['leaf-diamond', 'Leaf, turned', 'Cream on black', 'cba72d96'],
+  ['Blue ring', 'Three blues on black', '2bf0b4dd'],
+  ['Ten-point star', 'Yellow and crimson', '27ff6a1c'],
+  ['Sunset drop', 'Yellow, green, orange', '7299abc0'],
+  ['The eye', 'Green and sand', '4682c810'],
+  ['Gold swirl', 'Yellow and white', '44e18edc'],
+  ['Eight-petal flower', 'Dusty rose', 'a59f9075'],
+  ['Ember swirl', 'One orange thread', '02d92d31'],
+  ['Leaf', 'Cream on black', '9f97774c'],
+  ['Folded ring', 'Rose, white, maroon', '066e887f'],
+  ['Sun sweep', 'One yellow thread', '661ab613'],
+  ['Leaf, turned', 'Cream on black', 'cba72d96'],
 ]
-export const SQUARE = ['star-ten', 'eye-green', 'flower-rose', 'leaf-cream', 'leaf-diamond']
 
 export const KINDS = [
   { title: 'Names', text: 'For a bedroom door, a birthday or a new baby. Choose the letters and colours, then add hearts, stars and butterflies.', what: 'A name', color: '#DE1F63',
