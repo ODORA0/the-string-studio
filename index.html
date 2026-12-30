@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The String Studio: pictures made from nails and thread</title>
+<meta name="description" content="Handmade string art: patterns, names, logos, clocks and mirrors, wound in thread around nails and made to order by The String Studio.">
+<meta name="theme-color" content="#143349">
+<meta property="og:title" content="The String Studio">
+<meta property="og:description" content="Pictures made from nails and thread, by hand and to order.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://odora0.github.io/the-string-studio/">
+<meta property="og:image" content="https://odora0.github.io/the-string-studio/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://odora0.github.io/the-string-studio/">
+<link rel="icon" href="/img/mark.webp" type="image/webp">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#wall">Skip to the work</a>
+<header class="top" data-tone="dark">
+  <a class="brand" href="#hero" aria-label="The String Studio, back to top"><img class="on-dark" src="/img/mark-light.webp" alt="" width="536" height="568"><img class="on-light" src="/img/mark.webp" alt="" width="536" height="568"><span>The String Studio</span></a>
+  <nav aria-label="Main"><a href="#made">How it’s made</a><a href="#wall">Work</a><a href="#name">Your name</a><a class="cta" href="#order">Order</a></nav>
+</header>
+
+<main id="main">
+  <svg class="thread" aria-hidden="true"></svg>
+  <img class="needle page-needle" src="/img/needle.webp" alt="" aria-hidden="true">
+
+  <section id="hero" class="navy" data-tone="dark" data-thread="a">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <h1>Pictures made from nails and thread</h1>
+        <p>The String Studio winds thread around nails, by hand, until it turns into a pattern, a name or a logo.</p>
+        <div class="row"><a class="btn sun" href="#order">Order a piece</a><a class="btn line" href="#name">String your name</a></div>
+      </div>
+      <div class="loom">
+        <canvas id="loom" role="img" aria-label="An interactive round board of string art. Brush the strings to pluck them."></canvas>
+        <div class="loom-ui"><button class="sound" type="button" aria-pressed="false">Turn sound on</button><span>Brush across the strings to pluck them.</span></div>
+      </div>
+      <i class="peg" data-color="#F7C21A" style="left:-3%;top:93%"></i>
+      <i class="peg" style="left:41%;top:101%"></i>
+    </div>
+  </section>
+
+  <section id="close" class="navy" data-tone="dark" data-thread="a">
+    <div class="wrap closer">
+      <i class="peg" data-loop style="left:7%;top:12%"></i>
+      <p class="big">There is no paint in the picture. Every colour is a length of thread, pulled tight between two nails.</p>
+      <i class="peg" data-color="#F0501E" style="left:95%;top:43%"></i>
+      <i class="peg" style="left:17%;top:88%"></i>
+      <i class="peg ghost" style="left:50%;top:128%"></i>
+    </div>
+  </section>
+
+  <section id="macro" data-tone="dark"><div class="stick"><div class="iris"><picture><source media="(max-aspect-ratio: 1/1)" srcset="/img/macro-tall.webp" width="1060" height="1800"><img src="/img/macro.webp" alt="Close view of a finished sunburst: red, orange and yellow thread wound between rows of steel nails on a black board" width="2400" height="1350"></picture></div></div></section>
+
+  <section id="made" class="navy" data-tone="dark">
+    <div class="stick">
+      <canvas id="frames" role="img" aria-label="A board being nailed and then wound with blue thread, ending on a finished piece"></canvas>
+      <div class="made-copy">
+        <h2>How a board becomes a picture</h2>
+        <ol>
+          <li><h3>Paint the board</h3><p>Every piece starts as a plain board, painted and marked out by hand.</p></li>
+          <li><h3>Hammer the nails</h3><p>They go in one at a time. The spacing decides how fine the pattern will be.</p></li>
+          <li><h3>Wind the thread</h3><p>Every line is dead straight. The curves only appear where the lines cross.</p></li>
+          <li><h3>Hang it up</h3><p>This last one is a photograph: a blue ring made at the studio.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="wall" data-tone="light">
+    <div class="stick">
+      <div class="track">
+        <svg class="line" aria-hidden="true"></svg>
+        <div class="wall-intro"><h2>On the wall</h2><p>Eleven patterns from the studio. Pick any of them, then choose your own colours and size.</p></div>
+        <img class="needle wall-needle" src="/img/needle.webp" alt="" aria-hidden="true">
+      </div>
+    </div>
+  </section>
+
+  <section id="made-for" data-tone="light" data-thread="b">
+    <div class="wrap">
+      <i class="peg ghost" data-color="#2F7C80" style="left:112%;top:-40px"></i>
+      <i class="peg sm-right" data-loop style="left:84%;top:150px"></i>
+      <h2 class="lead">Most pieces are made for someone in particular</h2>
+      <div id="kinds"></div>
+    </div>
+  </section>
+
+  <section id="name" class="sun-bg" data-tone="sun" data-thread="b">
+    <div class="wrap studio">
+      <i class="peg" data-color="#143349" style="left:101%;top:-10px"></i>
+      <i class="peg only-lg" style="left:47%;top:70px"></i>
+      <div class="studio-copy">
+        <h2>Your name, or anything else</h2>
+        <p class="studio-lead">These are only starting points. We can string a name, a date, a logo, a verse or a drawing you send us, so pick an idea and change whatever you like.</p>
+        <form id="name-form" autocomplete="off">
+          <fieldset><legend>Start from an idea</legend><div class="opts" id="n-ideas"></div></fieldset>
+          <label class="field"><span>Name or words</span><input id="n-text" name="words" maxlength="24" value="Zuri" spellcheck="false"></label>
+          <fieldset><legend>Thread <em id="n-thread-name"></em></legend><div class="swatches" id="n-thread"></div></fieldset>
+          <fieldset><legend>Board <em id="n-board-name"></em></legend><div class="swatches" id="n-board"></div></fieldset>
+          <div class="pair"><fieldset><legend>Shape</legend><div class="opts"><label><input type="radio" name="shape" value="round" checked><span>Round</span></label><label><input type="radio" name="shape" value="square"><span>Square</span></label></div></fieldset>
+          <fieldset><legend>Edge</legend><div class="opts"><label><input type="radio" name="edge" value="plain" checked><span>Plain</span></label><label><input type="radio" name="edge" value="woven"><span>Woven</span></label></div></fieldset></div>
+          <fieldset><legend>Pictures</legend><div class="opts" id="n-extras"></div></fieldset>
+          <p class="note" id="n-note" role="status"></p>
+          <div class="row"><button class="btn navy-btn" type="submit">Order this design</button><button class="btn line-dark" type="button" id="n-again">Wind it again</button></div>
+          <p>Got something else in mind? <button class="text-btn" type="button" id="n-other">Tell us about it</button></p>
+        </form>
+      </div>
+      <canvas id="n-canvas" role="img" aria-label="Preview of the name in string art"></canvas>
+      <i class="peg sm-right" data-color="#DE1F63" style="left:46%;top:calc(100% + 30px)"></i>
+    </div>
+  </section>
+
+  <section id="gallery" data-tone="light" data-thread="b">
+    <div class="wrap">
+      <i class="peg" data-loop style="left:94%;top:40px"></i>
+      <h2>Everything from the workbench</h2>
+      <div class="filters" role="group" aria-label="Filter the photos"></div>
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn navy-btn" id="more" type="button">Show more photos</button></div>
+      <i class="peg" data-color="#F7C21A" style="left:99.5%;top:58%"></i>
+      <i class="peg" style="left:62%;top:calc(100% + 40px)"></i>
+    </div>
+  </section>
+
+  <section id="order" class="navy" data-tone="dark" data-thread="b">
+    <div class="wrap order">
+      <i class="peg" data-color="#FF5C8E" style="left:99%;top:96px"></i>
+      <div class="ask">
+        <h2>Order a piece</h2>
+        <p>Say what you have in mind. The button writes it up as a message for you to check and send.</p>
+        <form id="order-form">
+          <label class="field"><span>Your name</span><input name="who" autocomplete="name" required></label>
+          <div class="two">
+            <label class="field"><span>What would you like?</span><select name="what"><option>A pattern</option><option>A name</option><option>A logo or sign</option><option>A clock or mirror</option><option>Words or a verse</option><option>Something else</option></select></label>
+            <label class="field"><span>Size</span><select name="size"><option>Not sure yet</option><option>Small, about 30 cm</option><option>Medium, about 45 cm</option><option>Large, about 60 cm</option><option>Bigger than that</option></select></label>
+          </div>
+          <label class="field"><span>Tell us about it</span><textarea name="about" rows="4" placeholder="Colours, who it’s for, when you need it"></textarea></label>
+          <div class="attached" id="attached" hidden><img alt=""><div><b></b><p></p><div class="row"><a class="text-btn" id="keep">Save the picture</a><button class="text-btn" type="button" id="unpin">Remove</button></div></div></div>
+          <div class="row"><button class="btn sun" type="submit">Open in WhatsApp</button><button class="btn line" type="button" id="copy">Copy the message</button></div>
+          <p class="note" id="o-note" role="status"></p>
+        </form>
+        <i class="peg only-sm" style="left:102%;top:calc(100% + 6px)"></i>
+      </div>
+      <div class="sign-off">
+        <div class="heart-box"><canvas id="heart" aria-hidden="true"></canvas><i class="peg end"></i></div>
+        <img src="/img/logo-light.webp" width="810" height="892" alt="The String Studio. Art, strung with passion.">
+      </div>
+    </div>
+    <footer class="wrap">
+      <div class="foot">
+        <div class="foot-name"><b>The String Studio</b><p>Names, logos and patterns, strung by hand in Kampala.</p></div>
+        <dl>
+          <div><dt>Find us</dt><dd><a id="place" target="_blank" rel="noopener"></a></dd></div>
+          <div><dt>Call or WhatsApp</dt><dd><a id="call"></a></dd></div>
+        </dl>
+        <ul id="social" aria-label="The String Studio online"></ul>
+      </div>
+      <div class="fine"><small>© <span id="year"></span> The String Studio</small><small>Website by <a href="https://odora0.github.io/" target="_blank" rel="noopener">Ajal Odora Jonathan</a></small></div>
+    </footer>
+  </section>
+</main>
+
+<div class="corner"><button class="sound" type="button" aria-pressed="true">Turn sound off</button><a href="#hero">Back to top</a></div>
+
+<dialog id="view" aria-label="Photo"><img alt=""><div><p></p><div class="row"><button class="btn navy-btn" id="ask" type="button">Ask for one like this</button><button class="btn line-dark" id="shut" type="button">Close</button></div></div></dialog>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
