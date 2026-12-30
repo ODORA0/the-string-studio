@@ -1,6 +1,7 @@
 // Turns typed letters into nails and thread, using the outlines of a chunky typeface.
 import opentype from 'opentype.js'
 import gsap from 'gsap'
+import { get } from './get.js'
 const TAU = Math.PI * 2
 function rng(s) { return () => (s = Math.imul(s ^ s >>> 15, 2246822507) + 0x9E3779B9 | 0, ((s ^ s >>> 13) >>> 0) / 4294967296) }
 function flatten(cmds) {
@@ -51,7 +52,7 @@ export const THREADS = [['Rainbow', ['#DE1F63', '#F7C21A', '#1C93F0', '#4E9F3D',
 export const BOARDS = [['Black', '#171C20'], ['Blue', '#1F5F94'], ['White', '#F4F5F1']]
 
 export async function namer(cv, { still, note }) {
-  const font = opentype.parse(await (await fetch(import.meta.env.BASE_URL + 'string-letters.ttf')).arrayBuffer()), ctx = cv.getContext('2d')
+  const font = opentype.parse(await (await get(import.meta.env.BASE_URL + 'string-letters.ttf')).arrayBuffer()), ctx = cv.getContext('2d')
   const st = { text: 'Zuri', thread: 0, board: 0, shape: 'round', edge: 'plain', extras: new Set(['heart', 'butterfly', 'stars']) }, S = { t: 0 }; let parts = [], D = 0, dpr = 1, begun = false
   function layout() {
     dpr = Math.min(2, devicePixelRatio || 1); D = cv.clientWidth; if (!D) return; cv.width = cv.height = D * dpr

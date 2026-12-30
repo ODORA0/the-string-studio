@@ -8,6 +8,7 @@ import Lenis from 'lenis'
 import sizes from './photo-sizes.json'
 import { say, flag, unflag } from './notes.js'
 import { STUDIO, WALL, SQUARE, KINDS, PHOTOS, GROUPS } from './data.js'
+import { get } from './get.js'
 import { sound } from './sound.js'
 import { loom } from './loom.js'
 import { pageThread } from './thread.js'
@@ -44,7 +45,7 @@ function travel(k, from, to, done) {
 }
 function view(k, caption, about, what, from) {
   const [w, h] = sizes[k], W = Math.min(innerWidth * .94, 1000, w, innerHeight * .74 * w / h); big.src = photo(k); big.alt = caption; big.style.width = W + 'px'; big.style.aspectRatio = w / h
-  $('p', dlg).textContent = caption; asking = { about, what, pic: { label: caption, blob: () => fetch(photo(k)).then(r => r.blob()), thumb: `${base}img/photo/s/${k}.webp`, link: new URL(photo(k), location.href).href } }; source = from; dlg.classList.remove('closing'); const start = from && spot(from); dlg.showModal(); lenis?.stop(); if (still || !from) return
+  $('p', dlg).textContent = caption; asking = { about, what, pic: { label: caption, blob: () => get(photo(k)).then(r => r.blob()), thumb: `${base}img/photo/s/${k}.webp`, link: new URL(photo(k), location.href).href } }; source = from; dlg.classList.remove('closing'); const start = from && spot(from); dlg.showModal(); lenis?.stop(); if (still || !from) return
   dlg.classList.add('flying'); travel(k, start, spot(big), () => { big.style.visibility = ''; dlg.classList.remove('flying') }); gsap.fromTo(panel.children, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .45, delay: .38, stagger: .07, ease: 'power3.out', overwrite: true })
 }
 function shut() {
@@ -175,9 +176,9 @@ const frameReady = new Promise(r => { ready = r }), src = i => `${base}frames/${
 async function decode(i) { if (!blobs[i] || bmp.has(i) || busy.has(i)) return; busy.add(i); try { const b = await createImageBitmap(blobs[i]); if (keep(i) || Math.abs(i - target()) <= NEAR + 5) { bmp.set(i, b); ready(); paint() } else b.close() } catch {} busy.delete(i) }
 function around() { const t = target(); for (const [i, b] of bmp) if (!keep(i) && Math.abs(i - t) > NEAR + 5) { b.close(); bmp.delete(i) } for (let o = 0; o <= NEAR && busy.size < 6; o++) { decode(t + o * dir); if (o < 5) decode(t - o * dir) } }
 async function loadFrames() {
-  if (loading) return; loading = true; fetch(`${base}img/art/ring-blue.webp`).then(r => r.blob()).then(createImageBitmap).then(b => { real = b; shown = ''; paint() }).catch(() => {})
+  if (loading) return; loading = true; get(`${base}img/art/ring-blue.webp`).then(r => r.blob()).then(createImageBitmap).then(b => { real = b; shown = ''; paint() }).catch(() => {})
   const all = [...Array(FN).keys()], o = still ? [FN - 1] : [0, ...all.filter(keep), ...all.filter(i => i % 4 === 0), ...all].filter((v, i, a) => a.indexOf(v) === i)
-  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (o.length) { const i = o.shift(); try { blobs[i] = await (await fetch(src(i))).blob(); if (keep(i) || Math.abs(i - target()) <= NEAR) await decode(i) } catch {} } }))
+  await Promise.all([0, 1, 2, 3, 4, 5].map(async () => { while (o.length) { const i = o.shift(); try { blobs[i] = await (await get(src(i))).blob(); if (keep(i) || Math.abs(i - target()) <= NEAR) await decode(i) } catch {} } }))
 }
 let fw = 0, fh = 0
 function paint() {
@@ -237,6 +238,7 @@ sw($('#n-thread'), THREADS, 'thread', 0); sw($('#n-board'), BOARDS, 'board', 0)
 EXTRAS.forEach((x, i) => $('#n-extras').append(el(`<label><input type="checkbox" name="extra" value="${x}" ${i < 3 ? 'checked' : ''}><span>${x[0].toUpperCase() + x.slice(1)}</span></label>`)))
 IDEAS.forEach(([label], i) => $('#n-ideas').append(el(`<label><input type="radio" name="idea" value="${i}" ${i ? '' : 'checked'}><span>${label}</span></label>`)))
 $('#n-other').onclick = () => order({ what: 'Something else' })
+nf.addEventListener('submit', e => e.preventDefault())
 namer($('#n-canvas'), { still, note: t => say($('#n-note'), 'fix', t) }).then(n => {
   // the chosen colour is named beside its heading
   const named = () => { $('#n-thread-name').textContent = THREADS[nf.thread.value][0]; $('#n-board-name').textContent = BOARDS[nf.board.value][0]; unflag(nf.words) }; named(); nf.addEventListener('input', named)

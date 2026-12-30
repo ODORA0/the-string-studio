@@ -14,4 +14,9 @@ Built with Vite, GSAP and Lenis. The lettering preview uses the Chango typeface 
 
 ## Publishing
 
-Every push to `main` builds the site and publishes it to https://odora0.github.io/the-string-studio/ (see `.github/workflows/deploy.yml`). If the address changes, update the share tags at the top of `index.html`.
+The site is on Cloudflare Pages at https://thestringstudio.pages.dev/ (project `thestringstudio`).
+
+- From this computer: `npm run deploy`.
+- Automatically on every push to `main`, once the repo has the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+If the address changes, update the share tags at the top of `index.html`.
