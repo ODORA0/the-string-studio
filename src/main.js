@@ -217,7 +217,7 @@ if (!still) document.fonts.ready.then(() => { const s = new SplitText('.big', { 
 // ---------- the wall ----------
 const wall = $('#wall'), wn = $('.wall-needle'); let spans = [], WW = 0, wx = 0, wa = 0
 function hangUp() {
-  const vh = $('#wall .stick').clientHeight, vw = innerWidth, sm = vw < 760, y0 = vh * (sm ? .15 : .13), lo = vh * .055, room = vh - y0 - vh * .022 - lo * 1.7 - 160, unit = Math.min(room / 1.34, vw * (sm ? .74 : .4), 620), gap = unit * (sm ? .12 : .17); let x = vw * (sm ? .74 : .5); const pins = [[exitX(), -6]] // straight on from where the board section's thread runs out
+  const vh = $('#wall .stick').clientHeight, vw = innerWidth, sm = vw < 760, y0 = vh * (sm ? .15 : .13), lo = vh * .055, room = vh - y0 - vh * .022 - lo * 1.7 - 194, unit = Math.min(room / 1.34, vw * (sm ? .74 : .4), 620), gap = unit * (sm ? .12 : .17); let x = vw * (sm ? .74 : .5); const pins = [[exitX(), -6]] // straight on from where the board section's thread runs out
   hangs.forEach((h, i) => { const s = unit * h.dataset.size * Math.min(1, 1.34 / h.ratio), drop = lo * (1 + .7 * h.dataset.drop), y = y0 + (i % 2 ? vh * .022 : -vh * .022); x += s / 2 + gap; Object.assign(h.style, { left: x - s / 2 + 'px', top: y + 'px', width: s + 'px' }); h.style.setProperty('--drop', drop + 'px'); h.x = x; pins.push([x, y]); x += s / 2 + gap })
   WW = Math.max(x + vw * .08, hangs.at(-1).x + vw / 2); pins.push([WW - vw + document.documentElement.clientWidth - (sm ? 14 : 28), vh + 2]); // down past the last piece and out of the bottom, to the section below
   track.style.width = WW + 'px'; line.setAttribute('width', WW + 220); line.setAttribute('height', vh)
@@ -252,7 +252,7 @@ if (!still) {
   function where(off) {
     off0 = off; $('#w-dots').style.setProperty('--at', clamp((off - spot2(0)) / (spot2(hangs.length - 1) - spot2(0))))
     let n = off < spot2(0) * .5 ? -1 : hangs.reduce((b, h, i) => Math.abs(spot2(i) - off) <= Math.abs(spot2(b) - off) ? i : b, 0); if (n === at) return; at = n
-    dots.forEach((d, i) => { d.classList.toggle('done', i < n); i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current') }); prev.disabled = n < 0; count.textContent = n < 0 ? `${hangs.length} pieces` : `${n + 1} of ${hangs.length}`
+    dots.forEach((d, i) => { d.classList.toggle('done', i < n); i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current') }); prev.disabled = n < 0; $('#w-hint').textContent = n < 0 ? 'Scroll to walk along the wall' : n === hangs.length - 1 ? 'Keep scrolling to move on' : 'Keep scrolling to see the next piece'; count.textContent = n < 0 ? `${hangs.length} pieces` : `${n + 1} of ${hangs.length}`
     next.setAttribute('aria-label', n === hangs.length - 1 ? 'Go on to the next section' : 'Next piece')
   }
   const glide = (y, now) => { if (lenis) lenis.scrollTo(y, now ? { immediate: true, force: true } : { duration: .9, onComplete: () => { going = null } }); else scrollTo({ top: y, behavior: now ? 'instant' : 'smooth' }) }

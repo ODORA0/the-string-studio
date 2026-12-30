@@ -100,7 +100,8 @@ main{position:relative;overflow-x:clip}
 .piece{display:block;position:relative;margin-top:var(--drop)}
 .piece img{width:100%;height:auto;border:clamp(6px,.7vw,10px) solid #fff;background:#fff;box-shadow:8px 18px 28px rgba(12,48,63,.34)}
 #wall .stick{touch-action:pan-y}#wall.drag,#wall.drag button{cursor:grabbing;user-select:none}.hang img{-webkit-user-drag:none}
-.wall-hint{font-weight:700}
+.wall-hint{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:calc(clamp(14px,2vw,26px) + 56px);display:flex;align-items:center;gap:8px;margin:0;font-weight:700;white-space:nowrap;pointer-events:none}
+.wall-hint svg{flex:none;width:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.5s ease-in-out infinite}
 .stepper{position:absolute;z-index:4;left:50%;bottom:clamp(14px,2vw,26px);translate:-50% 0;display:flex;align-items:center;gap:14px}
 .stepper button{border:0;background:none;padding:0}
 #w-prev,#w-next{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;transition:background .2s}#w-prev:hover,#w-next:hover{background:var(--teal)}#w-prev:disabled{opacity:.35;cursor:default;background:var(--navy)}
