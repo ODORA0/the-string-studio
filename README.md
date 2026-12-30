@@ -10,7 +10,7 @@
 - **3D scene:** `tools/board_scene.py` renders the board sequence in Blender; frames live in `public/frames`.
 - **Reduced motion:** visitors who ask their device for less motion get a still version. Preview it with `?still`.
 
-Built with Vite, GSAP and Lenis. The lettering preview uses the Chango typeface (SIL Open Font License).
+Built with Vite, GSAP and Lenis. Headings and the lettering preview both use Chango, so the site speaks in the same letters the studio strings; reading text is Familjen Grotesk. Both are under the SIL Open Font License.
 
 ## Publishing
 

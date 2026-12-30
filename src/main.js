@@ -1,5 +1,5 @@
-import '@fontsource-variable/bodoni-moda/opsz.css'
-import '@fontsource-variable/hanken-grotesk'
+import '@fontsource/chango/latin.css'
+import '@fontsource-variable/familjen-grotesk'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
